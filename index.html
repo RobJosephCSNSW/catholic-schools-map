@@ -891,7 +891,7 @@
 // ============================================================
 // GLOBALS
 // ============================================================
-let map, tileLayer, schoolMarkers, boundaryLayer, allSchools = [], allStats = {};
+let map, tileLayer, labelLayer, schoolMarkers, boundaryLayer, allSchools = [], allStats = {};
 let tomSelectInstance = null;
 const GEO_DIR = 'geo';
 const DATA_DIR = 'data';
@@ -936,9 +936,19 @@ function initMap() {
         wheelPxPerZoomLevel: 120,
     });
 
-    tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+    // Esri World Light Gray Canvas: keyless basemap, closest match to the old
+    // CARTO Positron look. Base tiles carry no labels, so the Reference layer is
+    // added on top of them (still below the boundary/marker panes).
+    // Native tiles stop at z16; maxNativeZoom lets Leaflet upscale beyond that.
+    tileLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+        attribution: '&copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',
         maxZoom: 19,
+        maxNativeZoom: 16,
+    }).addTo(map);
+
+    labelLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}', {
+        maxZoom: 19,
+        maxNativeZoom: 16,
     }).addTo(map);
 
     boundaryLayer = L.layerGroup().addTo(map);
@@ -974,7 +984,7 @@ async function loadData() {
     // Retry any map tiles that failed during initial network congestion
     var tileErrors = 0;
     tileLayer.on('tileerror', function() { tileErrors++; });
-    setTimeout(function() { if (tileErrors > 0) tileLayer.redraw(); }, 2000);
+    setTimeout(function() { if (tileErrors > 0) { tileLayer.redraw(); labelLayer.redraw(); } }, 2000);
 }
 
 // ============================================================
