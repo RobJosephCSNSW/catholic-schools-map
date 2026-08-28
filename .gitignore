@@ -7,6 +7,7 @@ icon_preview.html
 test_output*.pdf
 
 # Local-only working folders (not for the public site)
+Archive/
 Backup/
 Trial/
 source/
